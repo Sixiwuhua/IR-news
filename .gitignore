@@ -1,0 +1,7 @@
+data/irnews.db
+articles/
+index/
+.env
+__python__/
+*.pyc
+.superpowers/
