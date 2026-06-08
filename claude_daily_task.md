@@ -6,7 +6,7 @@
 
 ### 1. 数据采集
 ```bash
-cd "D:/IR-news"
+cd "D:/code/IR news"
 python scripts/pipeline.py
 ```
 检查输出，确认采集成功。重点关注 `article_counts` 数据。
