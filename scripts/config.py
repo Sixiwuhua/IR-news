@@ -11,7 +11,25 @@ PROMPTS_DIR = os.path.join(BASE_DIR, "prompts")
 
 DB_PATH = os.path.join(DATA_DIR, "irnews.db")
 
-# 飞书配置（通过环境变量注入）
+# ---- 加载 .env 文件 ----
+def _load_dotenv():
+    """加载项目根目录的 .env 文件（简单解析，兼容 bash 环境变量传递失败的情况）"""
+    env_file = os.path.join(BASE_DIR, ".env")
+    if os.path.exists(env_file):
+        with open(env_file, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, _, val = line.partition("=")
+                key = key.strip()
+                val = val.strip().strip('"').strip("'")
+                if key and key not in os.environ:
+                    os.environ[key] = val
+
+_load_dotenv()
+
+# 飞书配置（环境变量优先，.env 文件兜底）
 FEISHU_APP_ID = os.environ.get("FEISHU_APP_ID", "")
 FEISHU_APP_SECRET = os.environ.get("FEISHU_APP_SECRET", "")
 FEISHU_VERIFY_TOKEN = os.environ.get("FEISHU_VERIFY_TOKEN", "")
@@ -19,25 +37,11 @@ FEISHU_VERIFY_TOKEN = os.environ.get("FEISHU_VERIFY_TOKEN", "")
 # Claude API 配置
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 
-# RSS 新闻源
-RSS_SOURCES = {
-    "stocks": [
-        {"name": "财联社", "url": "https://www.cls.cn/rss", "grade": "C"},
-        {"name": "华尔街见闻", "url": "https://wallstreetcn.com/rss", "grade": "C"},
-        {"name": "东方财富", "url": "https://rss.eastmoney.com", "grade": "C"},
-        {"name": "新浪财经", "url": "https://finance.sina.com.cn/rss", "grade": "C"},
-    ],
-    "oil": [
-        {"name": "华尔街见闻", "url": "https://wallstreetcn.com/rss", "grade": "C"},
-        {"name": "金十数据", "url": "https://www.jin10.com/rss", "grade": "C"},
-    ],
-    "soe": [
-        {"name": "中国证券报", "url": "https://www.cs.com.cn/rss", "grade": "B"},
-        {"name": "第一财经", "url": "https://www.yicai.com/rss", "grade": "C"},
-        {"name": "上海证券报", "url": "https://www.cnstock.com/rss", "grade": "B"},
-        {"name": "界面新闻", "url": "https://www.jiemian.com/rss", "grade": "C"},
-    ],
-}
+# ═══════════════════════════════════════════════════════════════════
+# 新闻源配置
+# 注：原 RSS 源（财联社、华尔街见闻、东方财富、新浪财经等）已全部失效 (404/403)
+# 现改用 AKShare 新闻函数 + 网页直接抓取
+# ═══════════════════════════════════════════════════════════════════
 
 # 网页抓取源
 WEB_SOURCES = {
@@ -50,7 +54,7 @@ WEB_SOURCES = {
 SOURCE_GRADE_DESC = {
     "A": "官方机构（国资委、证监会、央行、交易所公告）",
     "B": "权威媒体（新华社、中国证券报、Bloomberg、Reuters）",
-    "C": "商业媒体（财联社、华尔街见闻、第一财经）",
+    "C": "商业媒体（财联社、华尔街见闻、第一财经、东方财富）",
     "D": "自媒体/转载（需额外验证）",
 }
 

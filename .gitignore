@@ -1,7 +1,32 @@
-data/irnews.db
-articles/
-index/
+# 敏感文件
 .env
-__python__/
+
+# 数据库
+data/irnews.db
+
+# 文章归档
+articles/
+
+# 日志
+gateway.log
+*.log
+
+# Python
+__pycache__/
 *.pyc
+*.pyo
+.pytest_cache/
+
+# 索引
+index/
+
+# IDE
+.vscode/
+.idea/
+
+# 系统
 .superpowers/
+Thumbs.db
+
+# 飞书事件缓存
+data/pending_events/

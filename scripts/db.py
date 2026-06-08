@@ -17,6 +17,7 @@ def init_db(db_path):
             sub_category TEXT,
             published_at DATETIME,
             fetched_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            raw_text TEXT,
             summary TEXT,
             full_text_path TEXT,
             importance INTEGER DEFAULT 3,
@@ -30,6 +31,11 @@ def init_db(db_path):
             verification_note TEXT
         )
     """)
+    # 迁移：旧表可能缺少 raw_text 列
+    try:
+        conn.execute("ALTER TABLE articles ADD COLUMN raw_text TEXT")
+    except sqlite3.OperationalError:
+        pass  # 列已存在
     conn.execute("""
         CREATE TABLE IF NOT EXISTS market_snapshots (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -85,11 +91,11 @@ def insert_article(db_path, article):
         with get_connection(db_path) as conn:
             cursor = conn.execute("""
                 INSERT INTO articles (title, source, url, category, sub_category,
-                    published_at, full_text_path, summary, importance, language,
+                    published_at, raw_text, full_text_path, summary, importance, language,
                     translation, source_grade, confidence, verified_by,
                     data_consistency, verification_note)
                 VALUES (:title, :source, :url, :category, :sub_category,
-                    :published_at, :full_text_path, :summary, :importance, :language,
+                    :published_at, :raw_text, :full_text_path, :summary, :importance, :language,
                     :translation, :source_grade, :confidence, :verified_by,
                     :data_consistency, :verification_note)
             """, {
@@ -99,6 +105,7 @@ def insert_article(db_path, article):
                 "category": article.get("category", ""),
                 "sub_category": article.get("sub_category"),
                 "published_at": article.get("published_at"),
+                "raw_text": article.get("raw_text"),
                 "full_text_path": article.get("full_text_path"),
                 "summary": article.get("summary"),
                 "importance": article.get("importance", 3),

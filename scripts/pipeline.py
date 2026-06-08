@@ -68,6 +68,8 @@ def run_data_pipeline():
 
 if __name__ == "__main__":
     result = run_data_pipeline()
-    # 输出 JSON 供 Claude Code 读取
-    print("\n--- RESULT_JSON ---")
-    print(json.dumps(result, ensure_ascii=False, default=str))
+    # 将结果写入文件供 Claude Code 读取（避免 Windows GBK 编码问题）
+    result_path = os.path.join(DATA_DIR, "last_pipeline_result.json")
+    with open(result_path, "w", encoding="utf-8") as f:
+        json.dump(result, f, ensure_ascii=False, default=str, indent=2)
+    print(f"\n结果已写入: {result_path}")
